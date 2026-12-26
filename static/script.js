@@ -1,5 +1,4 @@
 
-let target = null;
 let attemptsLeft = 0;
 let maxNumber = 100;
 let gameOver = true;
@@ -17,15 +16,14 @@ async function startGame() {
             method: "POST",
             headers: {"Content-Type": "application/json"},
             body: JSON.stringify({
-                difficulty: document.getElementById("difficulty").value
-            })
+    guess: guess
+})
         });
 
         const data = await response.json();
 
         if (!response.ok) throw new Error(data.error);
 
-        target = data.target;
         attemptsLeft = data.max_attempts;
         maxNumber = data.max_number;
         gameOver = false;
