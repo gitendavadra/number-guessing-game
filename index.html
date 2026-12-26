@@ -1,0 +1,71 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#101827">
+    <title>Number Guessing Game</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <main class="game-container">
+        <div class="game-icon">🎯</div>
+
+        <h1>Number Guessing Game</h1>
+        <p class="subtitle">Think smart. Guess the number!</p>
+
+        <section class="settings">
+            <label for="difficulty">Choose Difficulty</label>
+
+            <select id="difficulty">
+                <option value="easy">Easy (1–50)</option>
+                <option value="medium" selected>Medium (1–100)</option>
+                <option value="hard">Hard (1–200)</option>
+            </select>
+
+            <button id="startBtn">Start Game</button>
+        </section>
+
+        <section id="gameArea" class="hidden">
+            <div class="stats">
+                <div class="stat">
+                    <span>Attempts Left</span>
+                    <strong id="attemptsLeft">7</strong>
+                </div>
+
+                <div class="stat">
+                    <span>Range</span>
+                    <strong id="rangeValue">1–100</strong>
+                </div>
+            </div>
+
+            <h2>Make Your Guess!</h2>
+            <p class="instruction">Enter a number and get a hint.</p>
+
+            <input
+                type="number"
+                id="guessInput"
+                placeholder="Enter number"
+                min="1"
+                max="100"
+            >
+
+            <button id="guessBtn">Submit Guess</button>
+
+            <div id="message" class="message">
+                Good luck! 🍀
+            </div>
+
+            <button id="restartBtn" class="secondary">
+                ↻ Play Again
+            </button>
+        </section>
+
+        <p class="footer">Made with ❤️ using JavaScript</p>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
