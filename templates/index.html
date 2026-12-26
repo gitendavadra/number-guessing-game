@@ -1,0 +1,50 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Number Guessing Game</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <div class="game-container">
+        <h1>🎯 Number Guessing Game</h1>
+        <p class="subtitle">Can you guess the secret number?</p>
+
+        <div class="settings">
+            <label for="difficulty">Choose Difficulty</label>
+            <select id="difficulty">
+                <option value="easy">Easy (1–50)</option>
+                <option value="medium" selected>Medium (1–100)</option>
+                <option value="hard">Hard (1–200)</option>
+            </select>
+            <button id="startBtn">Start Game</button>
+        </div>
+
+        <div id="gameArea" class="hidden">
+            <h2>Guess the Number!</h2>
+            <p id="rangeText">Enter a number between 1 and 100</p>
+
+            <input
+                type="number"
+                id="guessInput"
+                placeholder="Enter your guess"
+                min="1"
+                max="200"
+            >
+
+            <button id="guessBtn">Submit Guess</button>
+
+            <h3 id="message">Good luck!</h3>
+            <p>Attempts Left: <span id="attemptsLeft">7</span></p>
+            <button id="restartBtn" class="secondary">Restart Game</button>
+        </div>
+
+        <p class="footer">Built with Python + Flask ❤️</p>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
