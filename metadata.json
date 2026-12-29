@@ -1,0 +1,6 @@
+{
+  "name": "Number Guessing Game 2.0",
+  "description": "A fast, responsive vanilla HTML, CSS, and JavaScript number guessing game with multiple difficulty modes, daily challenge, timed mode, smart hints, local statistics, and a personal leaderboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

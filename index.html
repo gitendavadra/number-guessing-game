@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b111b" id="metaThemeColor" />
+    <title>Number Guessing Game 2.0</title>
+    <meta
+      name="description"
+      content="A fast, responsive vanilla HTML, CSS, and JavaScript number guessing game with multiple difficulty modes, daily challenge, timed mode, smart hints, local statistics, and a personal leaderboard."
+    />
+    <meta property="og:title" content="Number Guessing Game 2.0" />
+    <meta
+      property="og:description"
+      content="A fast, responsive vanilla HTML, CSS, and JavaScript number guessing game with multiple difficulty modes, daily challenge, timed mode, smart hints, local statistics, and a personal leaderboard."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('ngg_v2_theme');
+          var theme = saved === 'light' || saved === 'dark' ? saved : 'dark';
+          document.documentElement.setAttribute('data-theme', theme);
+          var meta = document.getElementById('metaThemeColor');
+          if (meta) meta.setAttribute('content', theme === 'light' ? '#f4f7fa' : '#0b111b');
+        } catch (e) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <canvas id="confettiCanvas" class="confetti-canvas" aria-hidden="true"></canvas>
+    <a class="skip-link" href="#play">Skip to game</a>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="#top" class="brand" id="top">Number Guessing Game</a>
+
+        <nav class="site-nav" aria-label="Primary">
+          <a href="#play" class="nav-link">Play</a>
+          <a href="#stats" class="nav-link">Stats</a>
+          <a href="#leaderboard" class="nav-link">Leaderboard</a>
+          <a href="#guide" class="nav-link">How to Play</a>
+        </nav>
+
+        <div class="header-actions">
+          <button
+            type="button"
+            id="soundToggleBtn"
+            class="icon-btn"
+            aria-label="Mute sound effects"
+            aria-pressed="false"
+            title="Sound On"
+          >
+            <svg id="soundOnIcon" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+            <svg id="soundOffIcon" class="icon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <line x1="23" y1="9" x2="17" y2="15"></line>
+              <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            id="themeToggleBtn"
+            class="icon-btn"
+            aria-label="Switch to light theme"
+            aria-pressed="false"
+            title="Switch to light theme"
+          >
+            <svg id="sunIcon" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2"></path>
+              <path d="M12 20v2"></path>
+              <path d="m4.93 4.93 1.41 1.41"></path>
+              <path d="m17.66 17.66 1.41 1.41"></path>
+              <path d="M2 12h2"></path>
+              <path d="M20 12h2"></path>
+              <path d="m6.34 17.66-1.41 1.41"></path>
+              <path d="m19.07 4.93-1.41 1.41"></path>
+            </svg>
+            <svg id="moonIcon" class="icon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container page-main">
+      <!-- Intro + Mode Toolbar -->
+      <section id="play" class="game-section" aria-label="Game Arena">
+        <div class="hero-row">
+          <div class="hero-copy">
+            <h1>Think sharp. Find the secret number.</h1>
+            <p class="hero-subtitle">
+              Choose a difficulty, narrow the range with smart hints, and beat your personal best.
+            </p>
+          </div>
+          <div class="quick-summary" aria-label="Player summary">
+            <span class="meta-item">Best Score <strong id="topBestScore" class="mono">0</strong></span>
+            <span class="meta-sep" aria-hidden="true">&middot;</span>
+            <span class="meta-item">Streak <strong id="topCurrentStreak" class="mono">0</strong></span>
+            <span class="meta-sep" aria-hidden="true">&middot;</span>
+            <span class="meta-item">Daily <strong id="topDailyStatus">Open</strong></span>
+          </div>
+        </div>
+
+        <!-- Mode Selector -->
+        <div class="toolbar">
+          <div class="mode-tabs" role="tablist" aria-label="Game modes">
+            <button type="button" class="mode-tab" role="tab" data-mode="easy" aria-selected="false">Easy</button>
+            <button type="button" class="mode-tab active" role="tab" data-mode="medium" aria-selected="true">Medium</button>
+            <button type="button" class="mode-tab" role="tab" data-mode="hard" aria-selected="false">Hard</button>
+            <button type="button" class="mode-tab" role="tab" data-mode="expert" aria-selected="false">Expert</button>
+            <button type="button" class="mode-tab" role="tab" data-mode="custom" aria-selected="false">Custom</button>
+            <button type="button" class="mode-tab" role="tab" data-mode="daily" aria-selected="false">Daily</button>
+          </div>
+
+          <div class="timed-control" aria-label="Timed challenge settings">
+            <label class="toggle-label" for="timedToggle">
+              <input type="checkbox" id="timedToggle" />
+              <span class="toggle-track" aria-hidden="true"></span>
+              <span>Timed</span>
+            </label>
+            <select id="timedDuration" class="compact-select" aria-label="Time limit in seconds" disabled>
+              <option value="30">30s</option>
+              <option value="60" selected>60s</option>
+              <option value="90">90s</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Quiet metadata line for selected mode -->
+        <p id="modeDescriptor" class="mode-descriptor">
+          Medium &middot; Numbers 1 to 100 &middot; 7 attempts &middot; 1.5x score multiplier
+        </p>
+
+        <!-- Custom Mode Configuration -->
+        <div id="customPanel" class="panel custom-panel hidden" aria-label="Custom game configuration">
+          <div class="custom-grid">
+            <div class="field">
+              <label for="customMin">Minimum</label>
+              <input type="number" id="customMin" inputmode="numeric" value="1" step="1" min="0" max="9997" />
+            </div>
+            <div class="field">
+              <label for="customMax">Maximum</label>
+              <input type="number" id="customMax" inputmode="numeric" value="250" step="1" min="2" max="10000" />
+            </div>
+            <div class="field">
+              <label for="customAttempts">Attempts</label>
+              <input type="number" id="customAttempts" inputmode="numeric" value="8" step="1" min="1" max="50" />
+            </div>
+            <div class="field field-action">
+              <button type="button" id="applyCustomBtn" class="btn btn-primary">Start Custom Game</button>
+            </div>
+          </div>
+          <p id="customError" class="inline-error hidden" role="alert"></p>
+        </div>
+
+        <!-- Daily Challenge Status Strip -->
+        <div id="dailyBanner" class="panel daily-banner hidden" aria-label="Daily challenge information">
+          <div class="daily-info">
+            <h2 id="dailyTitle">Daily Challenge</h2>
+            <p id="dailyMeta" class="daily-meta">Same secret number for everyone today.</p>
+          </div>
+          <div class="daily-countdown-box">
+            <span class="label-quiet">Next puzzle in</span>
+            <strong id="dailyCountdown" class="mono">00:00:00</strong>
+          </div>
+        </div>
+
+        <!-- Primary 2-Column Game Dashboard -->
+        <div class="play-grid">
+          <!-- Left: Main Game Card -->
+          <section class="panel game-card" aria-label="Active round">
+            <!-- Round Meters -->
+            <div class="meters-grid">
+              <div class="meter">
+                <span class="meter-label">Attempts Left</span>
+                <strong id="attemptsLeft" class="meter-value mono">7</strong>
+                <span id="attemptsSub" class="meter-sub mono">of 7</span>
+              </div>
+              <div class="meter">
+                <span class="meter-label">Active Range</span>
+                <strong id="rangeValue" class="meter-value mono">1–100</strong>
+                <span id="spanSub" class="meter-sub mono">100 possible</span>
+              </div>
+              <div class="meter">
+                <span class="meter-label">Guesses Used</span>
+                <strong id="guessesUsed" class="meter-value mono">0</strong>
+                <span id="hintsUsedSub" class="meter-sub mono">0 hints used</span>
+              </div>
+              <div class="meter">
+                <span class="meter-label" id="timerLabel">Elapsed Time</span>
+                <strong id="timerValue" class="meter-value mono">00:00</strong>
+                <span id="timerSub" class="meter-sub">Untimed</span>
+              </div>
+            </div>
+
+            <!-- Attempts Pip Bar -->
+            <div id="attemptPips" class="attempt-pips" aria-hidden="true"></div>
+
+            <!-- Timed Countdown Bar (visible when Timed Mode is active) -->
+            <div id="timerBarWrap" class="timer-bar-wrap hidden" aria-hidden="true">
+              <div id="timerBarFill" class="timer-bar-fill"></div>
+            </div>
+
+            <!-- Visual Range Narrowing Track -->
+            <div class="range-track-wrap" aria-label="Visual range narrowing meter">
+              <div class="range-track-header">
+                <span class="label-quiet">Range tracker</span>
+                <span id="rangePctLabel" class="label-quiet mono">100% open</span>
+              </div>
+              <div class="range-track" id="rangeTrack">
+                <div class="range-active" id="rangeActive"></div>
+                <div class="range-markers" id="rangeMarkers"></div>
+              </div>
+              <div class="range-track-scale mono">
+                <span id="scaleMin">1</span>
+                <span id="scaleMid">50</span>
+                <span id="scaleMax">100</span>
+              </div>
+            </div>
+
+            <!-- Live Feedback Banner -->
+            <div id="feedbackBox" class="feedback-box neutral" role="status" aria-live="polite">
+              <span id="feedbackTag" class="feedback-tag">Ready</span>
+              <p id="feedbackText" class="feedback-text">Enter a number between 1 and 100 to begin.</p>
+            </div>
+
+            <!-- Guess Input Controls -->
+            <form id="guessForm" class="guess-form" novalidate>
+              <div class="input-group">
+                <label for="guessInput" class="sr-only">Enter your guess</label>
+                <input
+                  type="number"
+                  id="guessInput"
+                  class="guess-input mono"
+                  inputmode="numeric"
+                  step="1"
+                  min="1"
+                  max="100"
+                  placeholder="Enter a number"
+                  autocomplete="off"
+                />
+                <button type="submit" id="guessBtn" class="btn btn-primary btn-guess">Guess</button>
+              </div>
+              <div class="round-actions">
+                <button type="button" id="restartBtn" class="btn btn-secondary">New Game</button>
+                <button type="button" id="dailyShareQuickBtn" class="btn btn-ghost hidden">Share Today's Result</button>
+              </div>
+            </form>
+
+            <!-- End-of-Round Result Panel -->
+            <div id="resultPanel" class="result-panel hidden" aria-live="polite">
+              <div class="result-header">
+                <h2 id="resultTitle">You guessed it!</h2>
+                <p id="resultSubtitle" class="result-subtitle"></p>
+              </div>
+
+              <div class="result-breakdown" id="resultBreakdown">
+                <div class="breakdown-row">
+                  <span>Secret number</span>
+                  <strong id="resSecret" class="mono">—</strong>
+                </div>
+                <div class="breakdown-row">
+                  <span>Attempts used</span>
+                  <strong id="resAttempts" class="mono">—</strong>
+                </div>
+                <div class="breakdown-row">
+                  <span>Time taken</span>
+                  <strong id="resTime" class="mono">—</strong>
+                </div>
+                <div class="breakdown-row">
+                  <span>Base &amp; efficiency</span>
+                  <strong id="resBase" class="mono">—</strong>
+                </div>
+                <div class="breakdown-row" id="resBonusRow">
+                  <span>Speed &amp; mode bonus</span>
+                  <strong id="resBonus" class="mono">—</strong>
+                </div>
+                <div class="breakdown-row" id="resPenaltyRow">
+                  <span>Hint adjustments</span>
+                  <strong id="resPenalty" class="mono">—</strong>
+                </div>
+                <div class="breakdown-row breakdown-total">
+                  <span>Final score</span>
+                  <strong id="resScore" class="mono">0</strong>
+                </div>
+              </div>
+
+              <p id="resRecords" class="result-records hidden"></p>
+
+              <div class="result-actions">
+                <button type="button" id="playAgainBtn" class="btn btn-primary">Play Again</button>
+                <button type="button" id="shareBtn" class="btn btn-secondary">Share Score</button>
+              </div>
+            </div>
+
+            <!-- Smart Hints -->
+            <div class="hints-section" aria-label="Smart hints">
+              <div class="hints-header">
+                <h2>Smart Hints</h2>
+                <span class="label-quiet">Optional clues &middot; −15% score bonus each</span>
+              </div>
+              <div class="hints-grid">
+                <button type="button" class="hint-btn" id="hintParityBtn" data-hint="parity">
+                  <span class="hint-name">Odd or Even</span>
+                  <span class="hint-value" id="hintParityVal">Reveal clue</span>
+                </button>
+                <button type="button" class="hint-btn" id="hintPrimeBtn" data-hint="prime">
+                  <span class="hint-name">Prime Check</span>
+                  <span class="hint-value" id="hintPrimeVal">Reveal clue</span>
+                </button>
+                <button type="button" class="hint-btn" id="hintRangeBtn" data-hint="range">
+                  <span class="hint-name">Narrow Range</span>
+                  <span class="hint-value" id="hintRangeVal">Reveal clue</span>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Right: Guess History + Scoring Guide -->
+          <aside class="side-column">
+            <section class="panel history-card" aria-label="Guess history">
+              <div class="card-header">
+                <h2>Guess History</h2>
+                <span id="historyCount" class="label-quiet mono">0 guesses</span>
+              </div>
+              <div id="historyEmpty" class="empty-state">
+                <p>Your guesses will appear here with direction and proximity clues.</p>
+              </div>
+              <ol id="historyList" class="history-list hidden" reversed></ol>
+            </section>
+
+            <section class="panel scoring-card" aria-label="Scoring formula">
+              <div class="card-header">
+                <h2>Scoring Rules</h2>
+                <span id="scoreMultLabel" class="label-quiet mono">1.5x</span>
+              </div>
+              <dl class="rules-list">
+                <div>
+                  <dt>Base &amp; range</dt>
+                  <dd class="mono" id="ruleBasePts">225 pts</dd>
+                </div>
+                <div>
+                  <dt>Per attempt left</dt>
+                  <dd class="mono" id="ruleAttemptPts">+90 pts</dd>
+                </div>
+                <div>
+                  <dt>Speed bonus</dt>
+                  <dd class="mono">Up to +150</dd>
+                </div>
+                <div>
+                  <dt>Timed bonus</dt>
+                  <dd class="mono">+25% win bonus</dd>
+                </div>
+                <div>
+                  <dt>Smart hints</dt>
+                  <dd class="mono">−15% each used</dd>
+                </div>
+              </dl>
+            </section>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Statistics Dashboard -->
+      <section id="stats" class="section-block" aria-label="Statistics dashboard">
+        <div class="section-header">
+          <div>
+            <h2>Statistics</h2>
+            <p class="section-sub">Saved automatically in this browser with LocalStorage.</p>
+          </div>
+          <button type="button" id="resetStatsBtn" class="btn btn-danger-ghost">Reset Statistics</button>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="panel kpi-card">
+            <span class="kpi-label">Best Score</span>
+            <strong id="statBestScore" class="kpi-value mono">0</strong>
+          </div>
+          <div class="panel kpi-card">
+            <span class="kpi-label">Total Games</span>
+            <strong id="statTotalGames" class="kpi-value mono">0</strong>
+          </div>
+          <div class="panel kpi-card">
+            <span class="kpi-label">Wins</span>
+            <strong id="statWins" class="kpi-value mono">0</strong>
+          </div>
+          <div class="panel kpi-card">
+            <span class="kpi-label">Losses</span>
+            <strong id="statLosses" class="kpi-value mono">0</strong>
+          </div>
+          <div class="panel kpi-card">
+            <span class="kpi-label">Win Rate</span>
+            <strong id="statWinRate" class="kpi-value mono">0%</strong>
+          </div>
+          <div class="panel kpi-card">
+            <span class="kpi-label">Best Streak</span>
+            <strong id="statBestStreak" class="kpi-value mono">0</strong>
+            <span id="statCurrentStreakSub" class="kpi-sub mono">Current: 0</span>
+          </div>
+        </div>
+
+        <div class="panel table-panel">
+          <div class="table-head-row">
+            <h3>Performance by Mode</h3>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th scope="col">Mode</th>
+                  <th scope="col" class="num">Played</th>
+                  <th scope="col" class="num">Wins</th>
+                  <th scope="col" class="num">Win Rate</th>
+                  <th scope="col" class="num">Best Score</th>
+                  <th scope="col" class="num">Avg. Attempts</th>
+                </tr>
+              </thead>
+              <tbody id="modeStatsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Personal Leaderboard -->
+      <section id="leaderboard" class="section-block" aria-label="Personal leaderboard">
+        <div class="section-header">
+          <div>
+            <h2>Personal Leaderboard</h2>
+            <p class="section-sub">Your highest local wins — no fake entries or online accounts.</p>
+          </div>
+          <button type="button" id="clearLeaderboardBtn" class="btn btn-danger-ghost">Clear Leaderboard</button>
+        </div>
+
+        <div class="filter-bar" role="tablist" aria-label="Filter leaderboard by mode">
+          <button type="button" class="filter-tab active" role="tab" data-lb-filter="all" aria-selected="true">All</button>
+          <button type="button" class="filter-tab" role="tab" data-lb-filter="easy" aria-selected="false">Easy</button>
+          <button type="button" class="filter-tab" role="tab" data-lb-filter="medium" aria-selected="false">Medium</button>
+          <button type="button" class="filter-tab" role="tab" data-lb-filter="hard" aria-selected="false">Hard</button>
+          <button type="button" class="filter-tab" role="tab" data-lb-filter="expert" aria-selected="false">Expert</button>
+          <button type="button" class="filter-tab" role="tab" data-lb-filter="custom" aria-selected="false">Custom</button>
+          <button type="button" class="filter-tab" role="tab" data-lb-filter="daily" aria-selected="false">Daily</button>
+          <button type="button" class="filter-tab" role="tab" data-lb-filter="timed" aria-selected="false">Timed</button>
+        </div>
+
+        <div class="panel table-panel">
+          <div id="leaderboardEmpty" class="empty-state empty-state-lg">
+            <p>No recorded wins yet for this filter. Win a round to claim your first spot.</p>
+          </div>
+          <div id="leaderboardTableWrap" class="table-scroll hidden">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th scope="col">Rank</th>
+                  <th scope="col">Mode</th>
+                  <th scope="col" class="num">Score</th>
+                  <th scope="col" class="num">Attempts</th>
+                  <th scope="col" class="num">Time</th>
+                  <th scope="col">Date</th>
+                </tr>
+              </thead>
+              <tbody id="leaderboardBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Instructions & About -->
+      <section id="guide" class="section-block" aria-label="How to play and project details">
+        <div class="guide-grid">
+          <div class="panel guide-card">
+            <h2>How to Play</h2>
+            <ol class="steps-list">
+              <li>Pick a mode: Easy, Medium, Hard, Expert, Custom, or today's deterministic Daily Challenge.</li>
+              <li>Optionally enable Timed Mode (30s, 60s, or 90s) for a faster pace and a 25% win bonus.</li>
+              <li>Enter an integer within the active range and press Guess or Enter on your keyboard.</li>
+              <li>Use the Too Low / Too High feedback and range tracker to bisect the remaining numbers quickly.</li>
+              <li>Reveal up to three Smart Hints (Odd/Even, Prime Check, Narrow Range) whenever you are stuck.</li>
+              <li>Win with fewer attempts, less time, and fewer hints to climb your personal leaderboard.</li>
+            </ol>
+          </div>
+
+          <div class="panel guide-card">
+            <h2>About Version 2.0</h2>
+            <p class="about-copy">
+              Number Guessing Game 2.0 is a lightweight browser game built strictly with semantic HTML5,
+              modern CSS3, and vanilla JavaScript. There are no frameworks, no servers, and no external
+              databases — every statistic, streak, daily result, and leaderboard entry stays privately
+              in your browser's LocalStorage.
+            </p>
+            <dl class="about-meta">
+              <div>
+                <dt>Modes</dt>
+                <dd>Easy (1–50), Medium (1–100), Hard (1–200), Expert (1–500), Custom, Daily (1–150)</dd>
+              </div>
+              <div>
+                <dt>Daily Puzzle</dt>
+                <dd>Seeded deterministically from the calendar date (YYYY-MM-DD)</dd>
+              </div>
+              <div>
+                <dt>Storage</dt>
+                <dd>LocalStorage only, resilient against blocked or corrupted data</dd>
+              </div>
+              <div>
+                <dt>Author</dt>
+                <dd>Giten J. Davadra &middot; MIT License</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p class="footer-copy">
+          &copy; 2026 Giten Davadra &middot; Number Guessing Game 2.0 &middot; MIT License
+        </p>
+        <div class="footer-links">
+          <a href="https://github.com/gitendavadra/number-guessing-game" class="footer-link" rel="noopener noreferrer">GitHub</a>
+          <a href="#top" class="footer-link">Back to top</a>
+        </div>
+      </div>
+    </footer>
+
+    <!-- In-Page Confirmation Modal -->
+    <div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
+      <div class="modal-card">
+        <h2 id="confirmTitle">Confirm action</h2>
+        <p id="confirmMessage" class="modal-message"></p>
+        <div class="modal-actions">
+          <button type="button" id="confirmCancelBtn" class="btn btn-secondary">Cancel</button>
+          <button type="button" id="confirmProceedBtn" class="btn btn-danger">Confirm</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <script src="script.js" defer></script>
+  </body>
+</html>
